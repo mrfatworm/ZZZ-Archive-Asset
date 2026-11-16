@@ -675,7 +675,7 @@
     {
       "id": 59,
       "name": "蕾米埃爾",
-      "is_highlight": true,
+      "is_highlight": false,
       "rarity": 5,
       "specialty": "anomaly",
       "attribute": "lumiflux",
@@ -687,13 +687,61 @@
     {
       "id": 60,
       "name": "希格莉德",
-      "is_highlight": true,
+      "is_highlight": false,
       "rarity": 5,
       "specialty": "attack",
       "attribute": "ice",
       "faction_id": 19,
       "material": 161,
       "weekly_material": 106,
+      "portrait_count": 2
+    },
+    {
+      "id": 61,
+      "name": "克拉蕾",
+      "is_highlight": false,
+      "rarity": 5,
+      "specialty": "armorer",
+      "attribute": "electric",
+      "faction_id": 20,
+      "material": 166,
+      "weekly_material": 110,
+      "portrait_count": 1
+    },
+    {
+      "id": 62,
+      "name": "洛克茜",
+      "is_highlight": false,
+      "rarity": 5,
+      "specialty": "armorer",
+      "attribute": "wind",
+      "faction_id": 20,
+      "material": 166,
+      "weekly_material": 110,
+      "portrait_count": 1
+    },
+    {
+      "id": 63,
+      "name": "菲歐妮",
+      "is_highlight": true,
+      "rarity": 5,
+      "specialty": "anomaly",
+      "attribute": "fire",
+      "faction_id": 13,
+      "material": 163,
+      "weekly_material": 110,
+      "portrait_count": 3
+    },
+    {
+      "id": 64,
+      "name": "賽維里安",
+      "is_highlight": true,
+      "rarity": 5,
+      "specialty": "attack",
+      "attribute": "wind",
+      "faction_id": 15,
+      "material": 166,
+      "weekly_material": 109,
       "portrait_count": 2
     }
   ]
