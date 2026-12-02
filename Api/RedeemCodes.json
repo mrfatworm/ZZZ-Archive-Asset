@@ -1,0 +1,14 @@
+{
+  "redeem_codes": [
+    {
+      "code": "3BRINGER1202",
+      "type": "limited",
+      "rewards": [
+        { "id": "polychrome", "count": 120 }
+      ],
+      "servers": ["asia"],
+      "expires_at": "2026-12-02T23:59:00+08:00",
+      "added_at": "2026-12-02T15:00:00+08:00"
+    }
+  ]
+}
