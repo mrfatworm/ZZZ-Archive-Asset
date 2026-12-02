@@ -1,6 +1,12 @@
 {
   "redeem_codes": [
     {
+      "code": "PUSHTEST1202",
+      "type": "limited",
+      "expires_at": "2026-12-02T20:39:43+08:00",
+      "added_at": "2026-12-02T18:39:43+08:00"
+    },
+    {
       "code": "HOLLOWRUN33",
       "type": "limited",
       "rewards": [
