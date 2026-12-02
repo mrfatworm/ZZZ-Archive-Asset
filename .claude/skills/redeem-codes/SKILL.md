@@ -15,6 +15,10 @@ ZZZ Archive App 的「兌換碼」Tab 讀的就是這個檔案。App 會：
 分支對應：`dev` 給 Dev 版 App，`main` 給正式版。push 到這兩個分支時，
 `.github/workflows/Purge jsDelivr.yml` 會自動 purge 改到的檔案，不用手動清快取。
 
+**push 會發推播。** 同一個 workflow 會把這次 push 新增、且還沒過期的碼推播給有開通知的使用者：
+push 到 `dev` 只推給 Dev 版，push 到 `main` 推給**所有正式版使用者**。只改既有的碼（例如補截止時間）
+或刪除過期碼不會推播。所以 push 前要確認新增的碼是對的，推到 `main` 前更要再確認一次。
+
 ## 格式
 
 ```json

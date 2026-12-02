@@ -48,3 +48,27 @@ jobs:
             fi
           done < changed.txt
           exit $failed
+
+  # Push newly added redeem codes to the app. After the purge, so a user who taps the
+  # notification gets the fresh list rather than jsDelivr's cached one.
+  notify:
+    needs: purge
+    # A throttled purge must not swallow the announcement; a cancelled run should.
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Announce new redeem codes
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          pip install --quiet google-auth==2.40.3 requests==2.32.4
+          python3 .github/scripts/notify_redeem_codes.py
