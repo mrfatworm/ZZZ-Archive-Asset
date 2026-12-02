@@ -1,6 +1,51 @@
 {
   "redeem_codes": [
     {
+      "code": "HOLLOWRUN33",
+      "type": "limited",
+      "rewards": [
+        {
+          "id": "polychrome",
+          "count": 20
+        },
+        {
+          "id": "dennies",
+          "count": 2222
+        }
+      ],
+      "added_at": "2026-12-02T18:18:49+08:00"
+    },
+    {
+      "code": "LEVELUP33",
+      "type": "limited",
+      "rewards": [
+        {
+          "id": "polychrome",
+          "count": 20
+        },
+        {
+          "id": "dennies",
+          "count": 2222
+        }
+      ],
+      "added_at": "2026-12-02T18:18:49+08:00"
+    },
+    {
+      "code": "INKSHIFT33",
+      "type": "limited",
+      "rewards": [
+        {
+          "id": "polychrome",
+          "count": 20
+        },
+        {
+          "id": "dennies",
+          "count": 2222
+        }
+      ],
+      "added_at": "2026-12-02T18:18:49+08:00"
+    },
+    {
       "code": "ZZZ34SUNBRINGER",
       "type": "limited",
       "rewards": [
