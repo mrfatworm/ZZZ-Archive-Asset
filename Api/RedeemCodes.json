@@ -1,6 +1,12 @@
 {
   "redeem_codes": [
     {
+      "code": "PUSHTEST1202C",
+      "type": "limited",
+      "expires_at": "2026-12-02T20:45:53+08:00",
+      "added_at": "2026-12-02T18:45:53+08:00"
+    },
+    {
       "code": "PUSHTEST1202B",
       "type": "limited",
       "expires_at": "2026-12-02T20:42:39+08:00",
