@@ -12,10 +12,11 @@ ZZZ Archive App 的「兌換碼」Tab 讀的就是這個檔案。App 會：
 - **自動隱藏已過期的碼**，所以過期不用急著刪。
 - **默默丟掉格式錯的那一筆**，不會報錯 — 所以寫錯等於使用者看不到，一定要跑驗證。
 
-分支對應：`dev` 給 Dev 版 App，`main` 給正式版。push 到這兩個分支時，
-`.github/workflows/Purge jsDelivr.yml` 會自動 purge 改到的檔案，不用手動清快取。
+分支對應：`dev` 給 Dev 版 App，`main` 給正式版。App 從 `raw.githubusercontent.com` 讀這個檔案
+（不是 jsDelivr），push 後最多 5 分鐘就會更新，不需要也不會 purge。
 
-**push 會發推播。** 同一個 workflow 會把這次 push 新增、且還沒過期的碼推播給有開通知的使用者：
+**push 會發推播。** `.github/workflows/Purge jsDelivr.yml` 的 notify job 會等 raw 上出現新碼後，
+把這次 push 新增、且還沒過期的碼推播給有開通知的使用者：
 push 到 `dev` 只推給 Dev 版，push 到 `main` 推給**所有正式版使用者**。只改既有的碼（例如補截止時間）
 或刪除過期碼不會推播。所以 push 前要確認新增的碼是對的，推到 `main` 前更要再確認一次。
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Push the redeem codes a commit added to the ZZZ Archive app, through Firebase Cloud Messaging.
 
-Runs in .github/workflows/Purge jsDelivr.yml after the purge, so a user who taps the notification
-already gets the fresh list. Sends one message per app language to the topic the app subscribes
+Runs in .github/workflows/Purge jsDelivr.yml. The app reads this file from
+raw.githubusercontent.com, not jsDelivr, so the push waits until raw serves the new codes and a
+user who taps the notification already gets the fresh list. Sends one message per app language to the topic the app subscribes
 to (see RedeemNotificationUseCase.topicFor in the app): redeem_codes_<lang>, with a "_dev" suffix
 for pushes to the dev branch.
 
@@ -18,8 +19,8 @@ import time
 from datetime import datetime, timezone
 
 PATH = "Api/RedeemCodes.json"
-# How long to wait for jsDelivr to serve the new list before announcing anyway.
-CDN_WAIT_SECONDS = 20 * 60
+# raw.githubusercontent.com caches for 5 minutes; past this, announce anyway.
+RAW_WAIT_SECONDS = 8 * 60
 # App language code -> notification title. Keep the codes in sync with the app's Language enum.
 TITLES = {
     "en": "New redeem codes",
@@ -59,41 +60,27 @@ def new_codes(before, after):
     ]
 
 
-def wait_for_cdn(repository, branch, codes):
+def wait_for_raw(repository, branch, codes):
     """
-    Hold the push until jsDelivr serves a list containing every new code, re-purging as needed.
-
-    jsDelivr throttles purging the same file again within ~15 minutes (the purge job then only
-    warns), so adding codes one by one would otherwise announce a code the app cannot show yet.
+    Hold the push until raw.githubusercontent.com, which the app reads this file from, serves a
+    list containing every new code. It caches for at most 5 minutes and needs no purge.
     """
     import requests
 
-    url = f"https://cdn.jsdelivr.net/gh/{repository}@{branch}/{PATH}"
-    purge_url = f"https://purge.jsdelivr.net/gh/{repository}@{branch}/{PATH}"
-    deadline = time.time() + CDN_WAIT_SECONDS
+    url = f"https://raw.githubusercontent.com/{repository}/{branch}/{PATH}"
+    deadline = time.time() + RAW_WAIT_SECONDS
     while True:
         try:
             served = {e.get("code") for e in requests.get(url, timeout=30).json().get("redeem_codes", [])}
         except (requests.RequestException, ValueError):
             served = set()
         if set(codes) <= served:
-            print("jsDelivr serves the new codes.")
+            print("raw.githubusercontent.com serves the new codes.")
             return True
-        remaining = deadline - time.time()
-        if remaining <= 0:
+        if time.time() >= deadline:
             return False
-        wait = 30
-        try:
-            result = requests.get(purge_url, timeout=30).json()
-            state = next(iter(result.get("paths", {}).values()), {})
-            if state.get("throttled"):
-                wait = state.get("throttlingReset", wait) + 5
-                print(f"Purge throttled; retrying in {wait}s.")
-            else:
-                print("Purged; checking again.")
-        except (requests.RequestException, ValueError) as e:
-            print(f"Purge request failed ({e}); retrying in {wait}s.")
-        time.sleep(min(wait, max(remaining, 1)))
+        print("Not served yet; checking again in 30s.")
+        time.sleep(30)
 
 
 def access_token(service_account):
@@ -146,8 +133,8 @@ def main():
 
     import requests
 
-    if not wait_for_cdn(os.environ["GITHUB_REPOSITORY"], branch, codes):
-        print(f"::warning::jsDelivr still serves the old list after {CDN_WAIT_SECONDS}s; announcing anyway.")
+    if not wait_for_raw(os.environ["GITHUB_REPOSITORY"], branch, codes):
+        print(f"::warning::the new list is still not served after {RAW_WAIT_SECONDS}s; announcing anyway.")
 
     token = access_token(service_account)
     url = f"https://fcm.googleapis.com/v1/projects/{service_account['project_id']}/messages:send"

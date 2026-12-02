@@ -32,6 +32,10 @@ jobs:
           else
             git ls-files Api > changed.txt
           fi
+          # The app reads the redeem-code list from raw.githubusercontent.com instead (jsDelivr
+          # throttles purging it as often as it changes), so it is not jsDelivr's to purge.
+          grep -vx 'Api/RedeemCodes.json' changed.txt > purge.txt || true
+          mv purge.txt changed.txt
 
           echo "Purging $(wc -l < changed.txt) file(s) on @$BRANCH"
           failed=0
@@ -49,15 +53,12 @@ jobs:
           done < changed.txt
           exit $failed
 
-  # Push newly added redeem codes to the app. After the purge, so a user who taps the
-  # notification gets the fresh list rather than jsDelivr's cached one.
+  # Push newly added redeem codes to the app. Independent of the purge: the app reads the
+  # redeem-code list from raw.githubusercontent.com, and the script waits until that serves it.
   notify:
-    needs: purge
-    # A throttled purge must not swallow the announcement; a cancelled run should.
-    if: ${{ !cancelled() && github.event_name == 'push' }}
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
-    # The script may wait up to 20 minutes for a throttled purge to go through.
-    timeout-minutes: 30
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
