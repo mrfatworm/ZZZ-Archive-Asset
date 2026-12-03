@@ -32,6 +32,10 @@ jobs:
           else
             git ls-files Api > changed.txt
           fi
+          # The app reads the redeem-code list from raw.githubusercontent.com instead (jsDelivr
+          # throttles purging it as often as it changes), so it is not jsDelivr's to purge.
+          grep -vx 'Api/RedeemCodes.json' changed.txt > purge.txt || true
+          mv purge.txt changed.txt
 
           echo "Purging $(wc -l < changed.txt) file(s) on @$BRANCH"
           failed=0
@@ -48,3 +52,26 @@ jobs:
             fi
           done < changed.txt
           exit $failed
+
+  # Push newly added redeem codes to the app. Independent of the purge: the app reads the
+  # redeem-code list from raw.githubusercontent.com, and the script waits until that serves it.
+  notify:
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Announce new redeem codes
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          pip install --quiet google-auth==2.40.3 requests==2.32.4
+          python3 .github/scripts/notify_redeem_codes.py
