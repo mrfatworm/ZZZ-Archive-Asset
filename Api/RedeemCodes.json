@@ -1,49 +1,19 @@
 {
   "redeem_codes": [
     {
-      "code": "HOLLOWRUN33",
+      "code": "SEASUNBRINGER",
       "type": "limited",
       "rewards": [
         {
-          "id": "polychrome",
-          "count": 20
+          "id": "dennies",
+          "count": 20000
         },
         {
-          "id": "dennies",
-          "count": 2222
+          "id": "w_engine_energy_module",
+          "count": 1
         }
       ],
-      "added_at": "2026-12-02T18:18:49+08:00"
-    },
-    {
-      "code": "LEVELUP33",
-      "type": "limited",
-      "rewards": [
-        {
-          "id": "polychrome",
-          "count": 20
-        },
-        {
-          "id": "dennies",
-          "count": 2222
-        }
-      ],
-      "added_at": "2026-12-02T18:18:49+08:00"
-    },
-    {
-      "code": "INKSHIFT33",
-      "type": "limited",
-      "rewards": [
-        {
-          "id": "polychrome",
-          "count": 20
-        },
-        {
-          "id": "dennies",
-          "count": 2222
-        }
-      ],
-      "added_at": "2026-12-02T18:18:49+08:00"
+      "added_at": "2026-12-30T12:08:32+08:00"
     },
     {
       "code": "ZZZ34SUNBRINGER",
@@ -138,21 +108,6 @@
         }
       ],
       "added_at": "2026-12-02T17:39:26+08:00"
-    },
-    {
-      "code": "3BRINGER1202",
-      "type": "limited",
-      "rewards": [
-        {
-          "id": "polychrome",
-          "count": 120
-        }
-      ],
-      "servers": [
-        "asia"
-      ],
-      "expires_at": "2026-12-02T23:59:00+08:00",
-      "added_at": "2026-12-02T15:00:00+08:00"
     }
   ]
 }
