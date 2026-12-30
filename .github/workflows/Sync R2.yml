@@ -1,0 +1,84 @@
+name: Sync to Cloudflare R2
+
+# The app reads this repo's Api/ and Asset/ from an R2 bucket behind a custom domain:
+# main is published under Live/, dev under Dev/. jsDelivr still serves the app versions released
+# before the move, so "Purge jsDelivr.yml" stays until those are out of circulation.
+on:
+  push:
+    branches:
+      - main
+      - dev
+    paths:
+      - "Api/**"
+      - "Asset/**"
+      - ".github/workflows/Sync R2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Every run publishes the whole tree, so a newer push may replace one that is still waiting, but
+# must never overtake one that is uploading.
+concurrency:
+  group: sync-r2-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Upload to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_SECRET_ACCESS_KEY }}
+          AWS_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          AWS_DEFAULT_REGION: auto
+          # R2 does not implement every checksum the AWS CLI adds by default.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          BUCKET: ${{ secrets.R2_BUCKET_NAME }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          case "$BRANCH" in
+            main) folder=Live ;;
+            dev) folder=Dev ;;
+            *) echo "::error::only main and dev are published, not $BRANCH"; exit 1 ;;
+          esac
+          target="s3://$BUCKET/$folder"
+
+          # Images carry their type explicitly, so anything else under Asset/ would be left out.
+          other=$(find Asset -type f ! -name '*.webp' ! -name '.DS_Store')
+          if [ -n "$other" ]; then
+            echo "::error::only .webp files are published from Asset/: $other"
+            exit 1
+          fi
+          images=(Asset "$target/Asset" --exclude "*" --include "*.webp" --no-progress
+            --content-type image/webp --cache-control "public, max-age=86400")
+          lists=(Api "$target/Api" --exclude "*" --include "*.json" --no-progress
+            --content-type "application/json; charset=utf-8" --cache-control "no-cache")
+
+          # Images first: Cloudflare remembers a 404 for minutes, so a list must never name an
+          # image that is not there yet. Deleting comes last for the same reason.
+          aws s3 sync "${images[@]}" --only-show-errors
+          # Not sync: it compares size and time, and flipping a digit changes neither reliably.
+          aws s3 cp --recursive "${lists[@]}"
+          aws s3 sync "${images[@]}" --delete
+          aws s3 sync "${lists[@]}" --delete
+
+      # What the app would actually get, through the bucket's custom domain.
+      - name: Check the public URL
+        env:
+          ASSET_HOST: https://assets.zzz-archive.com
+          FOLDER: ${{ github.ref_name == 'main' && 'Live' || 'Dev' }}
+        run: |
+          base="$ASSET_HOST/$FOLDER"
+          curl -sSf --retry 5 --retry-all-errors "$base/Api/Agent/List.json" -o List.json
+          cmp List.json Api/Agent/List.json
+          newest=$(python3 -c 'import json; print(max(a["id"] for a in json.load(open("List.json"))["agents"]))')
+          curl -sSf --retry 5 --retry-all-errors -o /dev/null -w '%{http_code} %{content_type}\n' \
+            "$base/Asset/Agent/Profile/$newest.webp"
