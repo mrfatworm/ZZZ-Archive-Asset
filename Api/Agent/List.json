@@ -723,7 +723,7 @@
     {
       "id": 63,
       "name": "菲歐妮",
-      "is_highlight": true,
+      "is_highlight": false,
       "rarity": 5,
       "specialty": "anomaly",
       "attribute": "fire",
@@ -735,13 +735,37 @@
     {
       "id": 64,
       "name": "賽維里安",
-      "is_highlight": true,
+      "is_highlight": false,
       "rarity": 5,
       "specialty": "attack",
       "attribute": "wind",
       "faction_id": 15,
       "material": 166,
       "weekly_material": 109,
+      "portrait_count": 2
+    },
+    {
+      "id": 65,
+      "name": "挽晝",
+      "is_highlight": true,
+      "rarity": 5,
+      "specialty": "armorer",
+      "attribute": "fire",
+      "faction_id": 21,
+      "material": 167,
+      "weekly_material": 111,
+      "portrait_count": 8
+    },
+    {
+      "id": 66,
+      "name": "知更鳥",
+      "is_highlight": true,
+      "rarity": 5,
+      "specialty": "defense",
+      "attribute": "ether",
+      "faction_id": 0,
+      "material": 167,
+      "weekly_material": 111,
       "portrait_count": 2
     }
   ]
